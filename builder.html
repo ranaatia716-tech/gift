@@ -1,0 +1,59 @@
+$("ht").textContent="Hint: "+D.h;
+let P,busy=0,op=0;
+async function unlock(){
+ if(busy)return;busy=1;$("er").textContent="";
+ try{
+  const k=await deriveKey(norm($("pw").value),unb(D.s),"decrypt");
+  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(D.i)},k,unb(D.c));
+  P=JSON.parse(new TextDecoder().decode(buf));
+  $("tn").textContent=P.to;$("nb").textContent="♡ "+P.to;$("sg").textContent=P.from;$("fn").textContent=P.fin;on("E");
+ }catch(e){
+  $("er").textContent="الباسوورد غلط، جرّب تاني 🙈";
+  const c=document.querySelector("#K .c");c.classList.remove("sh");void c.offsetWidth;c.classList.add("sh");
+ }
+ busy=0;
+}
+$("go").onclick=unlock;$("pw").onkeydown=e=>{if(e.key==="Enter")unlock()};
+function openEv(){if(op)return;op=1;$("ev").classList.add("o");setTimeout(()=>{on("L");type()},1700)}
+$("ev").onclick=openEv;$("ev").onkeydown=e=>{if(e.key==="Enter"||e.key===" ")openEv()};
+function type(){
+ const el=$("ty"),t=P.msg;let i=0;
+ const done=()=>{el.textContent=t;$("sg").style.opacity=1;photos()};
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
+ const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);done()}},55);
+}
+function photos(){
+ const box=$("ph"),io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.2});
+ P.ph.forEach(src=>{const d=document.createElement("div");d.className="po";d.innerHTML='<div class="tp"></div>';const im=new Image();im.src=src;d.appendChild(im);d.onclick=()=>{$("lb").querySelector("img").src=src;$("lb").style.display="flex"};box.appendChild(d);io.observe(d)});
+ $("hb").style.display="block";
+}
+$("lb").onclick=()=>{$("lb").style.display="none"};
+$("hb").onclick=()=>{$("hb").style.display="none";$("fn").style.display="block";$("fn").scrollIntoView({behavior:"smooth",block:"center"});burst()};
+function burst(){
+ if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+ const cv=$("fx"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
+ const col=["#ffd3e1","#e9648f","#c88af0","#fff"],b=[];
+ for(let i=0;i<60;i++)b.push({x:cv.width/2,y:cv.height*.7,vx:-4+Math.random()*8,vy:-9-Math.random()*7,s:16+Math.random()*18,c:col[i%4]});
+ let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);b.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;x.fillStyle=p.c;x.font=p.s+"px sans-serif";x.fillText("♥",p.x,p.y)});if(++t<160)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();
+}
+}
+
+const $=i=>document.getElementById(i);
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+async function shrink(f){const b=await createImageBitmap(f),r=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.78)}
+$("mk").onclick=async()=>{
+ const pw=norm($("pw").value);
+ if(!pw){$("s").textContent="اكتبي الباسوورد الأول";return}
+ $("s").textContent="ثواني... بجهّز وبشفّر ⏳";
+ try{
+  const ph=[];for(const f of [...$("ph").files].slice(0,6))ph.push(await shrink(f));
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const k=await deriveKey(pw,salt,"encrypt");
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify({to:$("to").value,from:$("from").value,msg:$("msg").value,fin:$("fin").value,ph:ph})));
+  const D={s:b64(salt),i:b64(iv),c:b64(new Uint8Array(ct)),h:$("hint").value};
+  const html=VH+"<script>window.__D="+JSON.stringify(D)+";"+norm+";"+deriveKey+";("+viewer+")()<\/script></body></html>";
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));a.download="index.html";a.click();
+  $("s").textContent="تمام ✅ نزل ملف index.html، ارفعيه على GitHub";
+ }catch(e){$("s").textContent="حصل خطأ: "+e.message}
+};
+</script></body></html>
