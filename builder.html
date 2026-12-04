@@ -1,59 +1,200 @@
-$("ht").textContent="Hint: "+D.h;
-let P,busy=0,op=0;
-async function unlock(){
- if(busy)return;busy=1;$("er").textContent="";
- try{
-  const k=await deriveKey(norm($("pw").value),unb(D.s),"decrypt");
-  const buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(D.i)},k,unb(D.c));
-  P=JSON.parse(new TextDecoder().decode(buf));
-  $("tn").textContent=P.to;$("nb").textContent="♡ "+P.to;$("sg").textContent=P.from;$("fn").textContent=P.fin;on("E");
- }catch(e){
-  $("er").textContent="الباسوورد غلط، جرّب تاني 🙈";
-  const c=document.querySelector("#K .c");c.classList.remove("sh");void c.offsetWidth;c.classList.add("sh");
- }
- busy=0;
-}
-$("go").onclick=unlock;$("pw").onkeydown=e=>{if(e.key==="Enter")unlock()};
-function openEv(){if(op)return;op=1;$("ev").classList.add("o");setTimeout(()=>{on("L");type()},1700)}
-$("ev").onclick=openEv;$("ev").onkeydown=e=>{if(e.key==="Enter"||e.key===" ")openEv()};
-function type(){
- const el=$("ty"),t=P.msg;let i=0;
- const done=()=>{el.textContent=t;$("sg").style.opacity=1;photos()};
- if(matchMedia("(prefers-reduced-motion:reduce)").matches)return done();
- const h=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);done()}},55);
-}
-function photos(){
- const box=$("ph"),io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.2});
- P.ph.forEach(src=>{const d=document.createElement("div");d.className="po";d.innerHTML='<div class="tp"></div>';const im=new Image();im.src=src;d.appendChild(im);d.onclick=()=>{$("lb").querySelector("img").src=src;$("lb").style.display="flex"};box.appendChild(d);io.observe(d)});
- $("hb").style.display="block";
-}
-$("lb").onclick=()=>{$("lb").style.display="none"};
-$("hb").onclick=()=>{$("hb").style.display="none";$("fn").style.display="block";$("fn").scrollIntoView({behavior:"smooth",block:"center"});burst()};
-function burst(){
- if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
- const cv=$("fx"),x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;
- const col=["#ffd3e1","#e9648f","#c88af0","#fff"],b=[];
- for(let i=0;i<60;i++)b.push({x:cv.width/2,y:cv.height*.7,vx:-4+Math.random()*8,vy:-9-Math.random()*7,s:16+Math.random()*18,c:col[i%4]});
- let t=0;(function f(){x.clearRect(0,0,cv.width,cv.height);b.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.18;x.fillStyle=p.c;x.font=p.s+"px sans-serif";x.fillText("♥",p.x,p.y)});if(++t<160)requestAnimationFrame(f);else x.clearRect(0,0,cv.width,cv.height)})();
-}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>صانع الهدية</title>
+<style>
+body{font-family:Tahoma,sans-serif;background:#f3effa;margin:0;padding:20px;color:#2a1f3d}
+.w{max-width:480px;margin:auto}
+label{display:block;margin:14px 0 4px;font-weight:bold}
+input,textarea{width:100%;padding:10px;border:2px solid #ddd;border-radius:12px;font:inherit;box-sizing:border-box}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#f78fb3,#a78bfa);color:#fff;font:bold 18px Tahoma;cursor:pointer}
+#s{margin-top:12px;color:#555}
+</style>
+</head>
+<body>
+<div class="w">
+<h2>🎁 صانع الهدية</h2>
+<label>الباسوورد (مثلاً التاريخ + كلمة)</label><input id="pw">
+<label>التلميح</label><input id="hint" value="تاريخ أول مرة اتقابلنا 😉">
+<label>اسمها</label><input id="to">
+<label>اسمك</label><input id="from">
+<label>الرسالة</label><textarea id="msg" rows="6"></textarea>
+<label>الرسالة الأخيرة (بعد زرار القلب)</label><textarea id="fin" rows="2">بحبك أوي 🤍</textarea>
+<label>الصور (لحد 6)</label><input id="ph" type="file" accept="image/*" multiple>
+<button id="mk">اعمل index.html</button>
+<div id="s"></div>
+</div>
+
+<script>
+var OPEN = "<" + "script>";
+var CLOSE = "<" + "/script>";
+
+var VH = [
+'<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>💌</title>',
+'<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Baloo+Bhaijaan+2:wght@600;800&display=swap">',
+'<style>',
+'*{box-sizing:border-box}',
+'body{margin:0;min-height:100vh;color:#fff;font-family:"Baloo Bhaijaan 2",Tahoma,sans-serif;background:linear-gradient(170deg,#2a1748,#6b2f86 55%,#e58aa6) fixed}',
+'.s{display:none;min-height:100vh;padding:24px 16px;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1}',
+'.s.on{display:flex}',
+'#bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}',
+'#bg i{position:absolute;bottom:-30px;font-style:normal;color:#ffd3e1;opacity:.4;animation:up linear infinite}',
+'@keyframes up{to{transform:translateY(-110vh) rotate(20deg);opacity:0}}',
+'.c{width:100%;max-width:400px;background:#fff7f0;color:#3a2147;border-radius:26px;padding:30px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)}',
+'h1{font-size:30px;margin:10px 0 4px}p{margin:0 0 16px;color:#7b6588}',
+'input{width:100%;padding:14px;border:2px solid #eadff0;border-radius:14px;background:#fff;font:inherit;font-size:18px;text-align:center;color:#3a2147}',
+'input:focus{outline:0;border-color:#c0508a}',
+'.b{width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;font:inherit;font-size:19px;color:#fff;background:linear-gradient(90deg,#e9648f,#a24fc4);cursor:pointer}',
+'#er{min-height:22px;margin-top:8px;color:#c2255c;font-size:15px}#ht{font-size:15px;color:#7b6588;margin-top:8px}',
+'.sh{animation:sk .4s}@keyframes sk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}',
+'.to{font-size:46px;margin:0 0 30px;font-weight:800}',
+'.ev{position:relative;width:min(320px,82vw);height:210px;margin:50px 0 24px;cursor:pointer}',
+'.ev>*{position:absolute}',
+'.bk{inset:0;background:#d9a0b4;border-radius:12px}',
+'.pp{left:9%;right:9%;top:12px;bottom:12px;background:#fffaf4;border-radius:8px;transition:transform .8s .4s}',
+'.fr{inset:0;background:#f0c0ce;border-radius:12px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:2}',
+'.fl{top:0;left:0;right:0;height:125px;background:#e58aa6;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s;z-index:3}',
+'.sl{top:84px;left:50%;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:#b3264f;display:flex;align-items:center;justify-content:center;z-index:4;font-size:24px;box-shadow:0 6px 14px rgba(0,0,0,.35);transition:opacity .3s}',
+'.ev.o .fl{transform:rotateX(180deg);z-index:1}.ev.o .sl{opacity:0}.ev.o .pp{transform:translateY(-95px)}',
+'#L{justify-content:flex-start;padding-top:44px}',
+'.k{opacity:.8;font-size:17px}',
+'.nm{font-size:48px;font-weight:800;margin:0 0 24px}',
+'.pa{position:relative;width:100%;max-width:440px;background:#fff7f0;color:#3a2147;border-radius:6px;padding:42px 24px 26px;box-shadow:0 14px 34px rgba(0,0,0,.3);transform:rotate(-1deg)}',
+'.tp{position:absolute;width:100px;height:30px;top:-14px;left:50%;margin-left:-50px;background:rgba(233,100,143,.55);transform:rotate(-2deg)}',
+'#ty{font-family:Amiri,serif;white-space:pre-line;line-height:2.1;font-size:22px;min-height:110px;text-align:center}',
+'#sg{margin-top:14px;font-size:26px;font-weight:800;color:#c0508a;text-align:center;opacity:0;transition:opacity 1s}',
+'#ph{width:100%;max-width:460px;margin:46px 0 8px;display:grid;grid-template-columns:1fr 1fr;gap:22px 14px}',
+'.po{position:relative;background:#fffdf9;padding:9px 9px 30px;box-shadow:0 12px 26px rgba(0,0,0,.3);opacity:0;transform:translateY(30px) rotate(var(--r));transition:.8s;cursor:zoom-in}',
+'.po.in{opacity:1;transform:rotate(var(--r))}',
+'.po:nth-child(odd){--r:-3deg}.po:nth-child(even){--r:3deg;margin-top:20px}',
+'.po img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}',
+'.po .tp{width:64px;height:20px;top:-10px;margin-left:-32px;background:rgba(162,79,196,.45)}',
+'#hb{display:none;width:90px;height:90px;margin:30px 0 18px;border:0;border-radius:50%;font-size:38px;color:#fff;background:linear-gradient(135deg,#e9648f,#a24fc4);box-shadow:0 12px 30px rgba(233,100,143,.6);animation:bt 1.4s infinite;cursor:pointer}',
+'@keyframes bt{50%{transform:scale(1.08)}}',
+'#fn{display:none;font-size:24px;font-weight:800;text-align:center;line-height:1.8;white-space:pre-line;max-width:380px}',
+'#lb{position:fixed;inset:0;background:rgba(20,10,30,.9);display:none;align-items:center;justify-content:center;z-index:9;padding:16px}',
+'#lb img{max-width:100%;max-height:100%;border-radius:8px}',
+'canvas{position:fixed;inset:0;pointer-events:none;z-index:8}',
+'@media(prefers-reduced-motion:reduce){#bg{display:none}#hb,.sh{animation:none}}',
+'</style></head><body>',
+'<div id="bg"></div>',
+'<section class="s on" id="K"><div class="c"><div style="font-size:78px">🧸</div><h1>استنى! 🔒</h1><p>الجواب ده سر... اكتب الباسوورد</p><input id="pw" autocomplete="off" placeholder="اكتب الباسوورد"><button class="b" id="go">افتح الجواب 🥹</button><div id="er" role="alert"></div><div id="ht"></div></div></section>',
+'<section class="s" id="E"><h2 class="to" id="tn"></h2><div class="ev" id="ev" role="button" tabindex="0"><div class="bk"></div><div class="pp"></div><div class="fr"></div><div class="fl"></div><div class="sl">♥</div></div><div style="opacity:.85">دوس ع الجواب</div></section>',
+'<section class="s" id="L"><div class="k">✦ جواب مخصوص ليك ✦</div><div class="nm" id="nb"></div><div class="pa"><div class="tp"></div><div id="ty"></div><div id="sg"></div></div><div id="ph"></div><button id="hb">♥</button><div id="fn"></div></section>',
+'<div id="lb"><img alt=""></div><canvas id="fx"></canvas>'
+].join("\n");
+
+function norm(s){return s.trim().toLowerCase().replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[\s\/\-.]/g,"")}
+
+async function deriveKey(pw,salt,use){
+  var m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:250000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,[use]);
 }
 
-const $=i=>document.getElementById(i);
-const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
-async function shrink(f){const b=await createImageBitmap(f),r=Math.min(1,800/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.78)}
-$("mk").onclick=async()=>{
- const pw=norm($("pw").value);
- if(!pw){$("s").textContent="اكتبي الباسوورد الأول";return}
- $("s").textContent="ثواني... بجهّز وبشفّر ⏳";
- try{
-  const ph=[];for(const f of [...$("ph").files].slice(0,6))ph.push(await shrink(f));
-  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-  const k=await deriveKey(pw,salt,"encrypt");
-  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(JSON.stringify({to:$("to").value,from:$("from").value,msg:$("msg").value,fin:$("fin").value,ph:ph})));
-  const D={s:b64(salt),i:b64(iv),c:b64(new Uint8Array(ct)),h:$("hint").value};
-  const html=VH+"<script>window.__D="+JSON.stringify(D)+";"+norm+";"+deriveKey+";("+viewer+")()<\/script></body></html>";
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));a.download="index.html";a.click();
-  $("s").textContent="تمام ✅ نزل ملف index.html، ارفعيه على GitHub";
- }catch(e){$("s").textContent="حصل خطأ: "+e.message}
+function viewer(){
+  var D=window.__D;
+  var $=function(i){return document.getElementById(i)};
+  var unb=function(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})};
+  var on=function(i){document.querySelectorAll(".s").forEach(function(e){e.classList.remove("on")});$(i).classList.add("on");scrollTo(0,0)};
+  var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  for(var n=0;n<14;n++){
+    var e=document.createElement("i");
+    e.textContent="♡";
+    e.style.cssText="left:"+Math.random()*100+"%;font-size:"+(16+Math.random()*28)+"px;animation-duration:"+(9+Math.random()*10)+"s;animation-delay:-"+Math.random()*15+"s";
+    $("bg").appendChild(e);
+  }
+  $("ht").textContent="Hint: "+D.h;
+  var P,busy=0,op=0;
+  async function unlock(){
+    if(busy)return; busy=1; $("er").textContent="";
+    try{
+      var k=await deriveKey(norm($("pw").value),unb(D.s),"decrypt");
+      var buf=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(D.i)},k,unb(D.c));
+      P=JSON.parse(new TextDecoder().decode(buf));
+      $("tn").textContent=P.to; $("nb").textContent="♡ "+P.to; $("sg").textContent=P.from; $("fn").textContent=P.fin;
+      on("E");
+    }catch(err){
+      $("er").textContent="الباسوورد غلط، جرّب تاني 🙈";
+      var c=document.querySelector("#K .c"); c.classList.remove("sh"); void c.offsetWidth; c.classList.add("sh");
+    }
+    busy=0;
+  }
+  $("go").onclick=unlock;
+  $("pw").onkeydown=function(ev){if(ev.key==="Enter")unlock()};
+  function openEv(){if(op)return;op=1;$("ev").classList.add("o");setTimeout(function(){on("L");type()},1700)}
+  $("ev").onclick=openEv;
+  $("ev").onkeydown=function(ev){if(ev.key==="Enter"||ev.key===" ")openEv()};
+  function type(){
+    var el=$("ty"),t=P.msg,i=0;
+    var done=function(){el.textContent=t;$("sg").style.opacity=1;photos()};
+    if(reduce)return done();
+    var h=setInterval(function(){el.textContent=t.slice(0,++i);if(i>=t.length){clearInterval(h);done()}},55);
+  }
+  function photos(){
+    var box=$("ph");
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}})},{threshold:.2});
+    P.ph.forEach(function(src){
+      var d=document.createElement("div"); d.className="po";
+      var tp=document.createElement("div"); tp.className="tp"; d.appendChild(tp);
+      var im=new Image(); im.src=src; d.appendChild(im);
+      d.onclick=function(){$("lb").querySelector("img").src=src;$("lb").style.display="flex"};
+      box.appendChild(d); io.observe(d);
+    });
+    $("hb").style.display="block";
+  }
+  $("lb").onclick=function(){$("lb").style.display="none"};
+  $("hb").onclick=function(){
+    $("hb").style.display="none"; $("fn").style.display="block";
+    $("fn").scrollIntoView({behavior:"smooth",block:"center"});
+    burst();
+  };
+  function burst(){
+    if(reduce)return;
+    var cv=$("fx"),x=cv.getContext("2d"); cv.width=innerWidth; cv.height=innerHeight;
+    var col=["#ffd3e1","#e9648f","#c88af0","#fff"],b=[];
+    for(var i=0;i<60;i++)b.push({x:cv.width/2,y:cv.height*.7,vx:-4+Math.random()*8,vy:-9-Math.random()*7,s:16+Math.random()*18,c:col[i%4]});
+    var t=0;
+    (function f(){
+      x.clearRect(0,0,cv.width,cv.height);
+      b.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;x.fillStyle=p.c;x.font=p.s+"px sans-serif";x.fillText("♥",p.x,p.y)});
+      if(++t<160)requestAnimationFrame(f); else x.clearRect(0,0,cv.width,cv.height);
+    })();
+  }
+}
+
+var $=function(i){return document.getElementById(i)};
+function b64(u){var s="";for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+
+async function shrink(f){
+  var bm=await createImageBitmap(f);
+  var r=Math.min(1,800/Math.max(bm.width,bm.height));
+  var c=document.createElement("canvas");
+  c.width=Math.round(bm.width*r); c.height=Math.round(bm.height*r);
+  c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.78);
+}
+
+$("mk").onclick=async function(){
+  var pw=norm($("pw").value);
+  if(!pw){$("s").textContent="اكتبي الباسوورد الأول";return}
+  $("s").textContent="ثواني... بجهّز وبشفّر ⏳";
+  try{
+    var ph=[], files=Array.prototype.slice.call($("ph").files,0,6);
+    for(var i=0;i<files.length;i++) ph.push(await shrink(files[i]));
+    var salt=crypto.getRandomValues(new Uint8Array(16)), iv=crypto.getRandomValues(new Uint8Array(12));
+    var k=await deriveKey(pw,salt,"encrypt");
+    var payload=JSON.stringify({to:$("to").value,from:$("from").value,msg:$("msg").value,fin:$("fin").value,ph:ph});
+    var ct=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},k,new TextEncoder().encode(payload));
+    var D={s:b64(salt),i:b64(iv),c:b64(new Uint8Array(ct)),h:$("hint").value};
+    var html=VH+"\n"+OPEN+"window.__D="+JSON.stringify(D)+";"+norm.toString()+";"+deriveKey.toString()+";("+viewer.toString()+")()"+CLOSE+"</body></html>";
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+    a.download="index.html"; a.click();
+    $("s").textContent="تمام ✅ نزل ملف index.html، ارفعيه على GitHub";
+  }catch(e){$("s").textContent="حصل خطأ: "+e.message}
 };
-</script></body></html>
+</script>
+</body>
+</html>
